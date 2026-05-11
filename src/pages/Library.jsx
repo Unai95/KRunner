@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Pencil, Plus, RotateCcw, Settings, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronRight, Pencil, Plus, RotateCcw, Settings, Trash2 } from 'lucide-react';
 import { Button, ConfirmDialog, IconAction, StatusPill, TopBar } from '../components/ui.jsx';
 import { normalizeExercise } from '../lib/exercises.js';
 
@@ -32,19 +32,30 @@ export function Library({ exercises, serverUrl, kotlinVersion, serverStatus, sto
           <p>Motor: <span>{executionMode === 'local' ? 'Local Java/Kotlin' : serverUrl}</span></p>
         </section>
 
-        <section className="exercise-grid">
-          {exercises.map((exercise, index) => (
-            <ExerciseCard
-              key={exercise.id}
-              exercise={exercise}
-              index={index}
-              onSolve={() => onSolve(exercise.id)}
-              onEdit={() => onEdit(exercise.id)}
-              onReset={() => onReset(exercise.id)}
-              onDelete={() => setDeleteTarget(exercise.id)}
-            />
-          ))}
-        </section>
+        {exercises.length ? (
+          <section className="exercise-grid">
+            {exercises.map((exercise, index) => (
+              <ExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                index={index}
+                onSolve={() => onSolve(exercise.id)}
+                onEdit={() => onEdit(exercise.id)}
+                onReset={() => onReset(exercise.id)}
+                onDelete={() => setDeleteTarget(exercise.id)}
+              />
+            ))}
+          </section>
+        ) : (
+          <section className="empty-library">
+            <div className="empty-library-icon">
+              <BookOpen size={28} />
+            </div>
+            <h3>No hay ejercicios todavia</h3>
+            <p>Crea tu primer ejercicio de Kotlin con enunciado, casos de prueba y una solucion inicial.</p>
+            <Button variant="primary" icon={Plus} onClick={onCreate}>Crear ejercicio</Button>
+          </section>
+        )}
       </main>
 
       {deleteTarget && (

@@ -1,11 +1,14 @@
 import { Loader2, Trash2 } from 'lucide-react';
+import appIcon from '../../assets/icon-ui.png';
 
 export function TopBar({ title, subtitle, left, right }) {
   return (
     <header className="topbar">
       <div className="topbar-left">
         {left}
-        <div className="logo">Kt</div>
+        <div className="logo">
+          <img src={appIcon} alt="" />
+        </div>
         <div>
           <h1>{title}</h1>
           <p>{subtitle}</p>
