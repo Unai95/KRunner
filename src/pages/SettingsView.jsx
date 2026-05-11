@@ -1,0 +1,71 @@
+import { AlertTriangle, ArrowLeft, FileCode2, Server } from 'lucide-react';
+import { Button, Field, TopBar } from '../components/ui.jsx';
+import { DEFAULT_PISTON_URL } from '../lib/api.js';
+
+export function SettingsView({ serverUrl, serverStatus, kotlinVersion, executionMode, theme, autoMain, onTheme, onAutoMain, onExecutionMode, onServerUrl, onCheck, onBack }) {
+  return (
+    <>
+      <TopBar
+        title="Ajustes"
+        subtitle={`Kotlin ${kotlinVersion}`}
+        left={<Button icon={ArrowLeft} onClick={onBack}>Volver</Button>}
+        right={<Button variant="primary" icon={Server} onClick={onCheck}>Comprobar</Button>}
+      />
+      <main className="form-layout">
+        <section className="settings-section">
+          <div>
+            <p className="eyebrow accent">Apariencia</p>
+            <h3>Tema</h3>
+          </div>
+          <div className="mode-switch">
+            <button className={theme === 'dark' ? 'active' : ''} onClick={() => onTheme('dark')}>Oscuro</button>
+            <button className={theme === 'light' ? 'active' : ''} onClick={() => onTheme('light')}>Claro</button>
+          </div>
+        </section>
+
+        <section className="settings-section">
+          <div>
+            <p className="eyebrow accent">Ejecucion</p>
+            <h3>Motor</h3>
+          </div>
+          <div className="mode-switch">
+            <button className={executionMode === 'local' ? 'active' : ''} onClick={() => onExecutionMode('local')}>Local</button>
+            <button className={executionMode === 'piston' ? 'active' : ''} onClick={() => onExecutionMode('piston')}>Piston</button>
+          </div>
+        </section>
+        <section className="settings-section">
+          <div>
+            <p className="eyebrow accent">Kotlin</p>
+            <h3>Plantilla main</h3>
+          </div>
+          <div className="mode-switch">
+            <button className={autoMain ? 'active' : ''} onClick={() => onAutoMain(true)}>Auto main</button>
+            <button className={!autoMain ? 'active' : ''} onClick={() => onAutoMain(false)}>Manual</button>
+          </div>
+          <div className="notice">
+            <FileCode2 size={16} />
+            Con Auto main puedes escribir solo el cuerpo del programa. Si ya escribes fun main, se respeta tu codigo tal cual.
+          </div>
+        </section>
+        <div className="notice">
+          <Server size={16} />
+          El modo Local usa Java y el compilador Kotlin empaquetado con Maven. Es el recomendado porque no depende de la whitelist publica de Piston.
+        </div>
+        <div className="notice">
+          <AlertTriangle size={16} />
+          El endpoint publico de Piston puede rechazar ejecuciones por whitelist. Si tienes una instancia propia, pega aqui la URL base compatible con /runtimes y /execute.
+        </div>
+        <Field label="Servidor Piston">
+          <input value={serverUrl} onChange={(event) => onServerUrl(event.target.value)} placeholder={DEFAULT_PISTON_URL} />
+        </Field>
+        <div className="server-card">
+          <Server size={18} />
+          <div>
+            <strong>Estado</strong>
+            <p>{serverStatus}</p>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
