@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { api, AUTO_MAIN_KEY, DEFAULT_PISTON_URL, THEME_KEY } from './lib/api.js';
+import { api, AUTO_MAIN_KEY, THEME_KEY } from './lib/api.js';
 import {
   DEFAULT_BODY_CODE,
   EXAMPLE_EXERCISE,
@@ -19,11 +19,7 @@ export default function App() {
   const [activeId, setActiveId] = useState(null);
   const [editingExercise, setEditingExercise] = useState(null);
   const [hydrated, setHydrated] = useState(false);
-  const [serverUrl, setServerUrl] = useState(DEFAULT_PISTON_URL);
-  const [kotlinVersion, setKotlinVersion] = useState('1.8.20');
-  const [serverStatus, setServerStatus] = useState('Sin comprobar');
   const [storageWarning, setStorageWarning] = useState('');
-  const [executionMode, setExecutionMode] = useState('local');
   const [theme, setTheme] = useState(() => {
     if (typeof localStorage === 'undefined') return 'dark';
     return localStorage.getItem(THEME_KEY) || 'dark';
@@ -56,22 +52,6 @@ export default function App() {
   }, [autoMain]);
 
   const activeExercise = exercises.find((exercise) => exercise.id === activeId);
-
-  const checkServer = async () => {
-    setServerStatus('Comprobando...');
-    try {
-      const runtimes = await api.runtimes(serverUrl);
-      const kotlin = runtimes.find((runtime) => runtime.language === 'kotlin');
-      if (!kotlin) {
-        setServerStatus('Ese servidor no lista Kotlin');
-        return;
-      }
-      setKotlinVersion(kotlin.version);
-      setServerStatus(`Kotlin ${kotlin.version} disponible`);
-    } catch (error) {
-      setServerStatus(error.message || 'No se pudo comprobar');
-    }
-  };
 
   const openNewExercise = () => {
     setEditingExercise(emptyExercise());
@@ -122,11 +102,7 @@ export default function App() {
       {view === 'library' && (
         <Library
           exercises={exercises}
-          serverUrl={serverUrl}
-          kotlinVersion={kotlinVersion}
-          serverStatus={serverStatus}
           storageWarning={storageWarning}
-          executionMode={executionMode}
           onCreate={openNewExercise}
           onEdit={openEditExercise}
           onDelete={deleteExercise}
@@ -148,9 +124,6 @@ export default function App() {
       {view === 'runner' && activeExercise && (
         <Runner
           exercise={activeExercise}
-          serverUrl={serverUrl}
-          kotlinVersion={kotlinVersion}
-          executionMode={executionMode}
           theme={theme}
           autoMain={autoMain}
           onBack={() => setView('library')}
@@ -160,17 +133,10 @@ export default function App() {
       )}
       {view === 'settings' && (
         <SettingsView
-          serverUrl={serverUrl}
-          serverStatus={serverStatus}
-          kotlinVersion={kotlinVersion}
-          executionMode={executionMode}
           theme={theme}
           autoMain={autoMain}
-          onServerUrl={setServerUrl}
-          onExecutionMode={setExecutionMode}
           onTheme={setTheme}
           onAutoMain={setAutoMain}
-          onCheck={checkServer}
           onBack={() => setView('library')}
         />
       )}

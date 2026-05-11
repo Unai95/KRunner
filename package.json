@@ -1,8 +1,8 @@
 {
-  "name": "kotlin-practice-runner",
+  "name": "krunner",
   "version": "0.1.6",
   "description": "Desktop app for practicing Kotlin exercises with local execution and test cases.",
-  "author": "Kotlin Practice Runner",
+  "author": "KRunner",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -32,8 +32,8 @@
     "monaco-editor": "^0.53.0"
   },
   "build": {
-    "appId": "com.local.kotlinrunner",
-    "productName": "Kotlin Practice Runner",
+    "appId": "com.local.krunner",
+    "productName": "KRunner",
     "directories": {
       "output": "release"
     },

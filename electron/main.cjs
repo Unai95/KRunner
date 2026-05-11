@@ -4,7 +4,6 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 
-const DEFAULT_PISTON_URL = 'https://emkc.org/api/v2/piston';
 const MAX_CODE_BYTES = 256 * 1024;
 const MAX_STDIN_BYTES = 64 * 1024;
 const MIN_TIMEOUT_MS = 1000;
@@ -26,7 +25,7 @@ async function createWindow() {
     height: 820,
     minWidth: 1040,
     minHeight: 680,
-    title: 'Kotlin Practice Runner',
+    title: 'KRunner',
     icon: iconFile(),
     backgroundColor: '#0a0a0b',
     webPreferences: {
@@ -65,37 +64,6 @@ ipcMain.handle('storage:save', async (_event, payload) => {
   await fs.mkdir(path.dirname(dataFile()), { recursive: true });
   await fs.writeFile(dataFile(), payload, 'utf8');
   return true;
-});
-
-ipcMain.handle('piston:runtimes', async (_event, apiUrl = DEFAULT_PISTON_URL) => {
-  const baseUrl = normalizeApiUrl(apiUrl);
-  const response = await fetch(`${baseUrl}/runtimes`);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-  }
-  return response.json();
-});
-
-ipcMain.handle('piston:execute', async (_event, payload) => {
-  const baseUrl = normalizeApiUrl(payload.apiUrl || DEFAULT_PISTON_URL);
-  const response = await fetch(`${baseUrl}/execute`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      language: 'kotlin',
-      version: payload.version || '1.8.20',
-      files: [{ name: 'Main.kt', content: payload.code || '' }],
-      stdin: payload.stdin || '',
-      run_timeout: 5000,
-      compile_timeout: 10000,
-    }),
-  });
-
-  const text = await response.text();
-  if (!response.ok) {
-    throw new Error(friendlyPistonError(response.status, text));
-  }
-  return JSON.parse(text);
 });
 
 ipcMain.handle('local:execute', async (_event, payload) => {
@@ -138,18 +106,6 @@ ipcMain.handle('local:execute', async (_event, payload) => {
     await fs.rm(workDir, { recursive: true, force: true });
   }
 });
-
-function normalizeApiUrl(value) {
-  const url = String(value || DEFAULT_PISTON_URL).trim() || DEFAULT_PISTON_URL;
-  return url.replace(/\/+$/, '');
-}
-
-function friendlyPistonError(status, body) {
-  if (body.includes('whitelist only')) {
-    return `HTTP ${status}: La API publica de Piston es solo por whitelist desde el 15/02/2026. Usa una instancia propia o autorizada en Ajustes.\n\n${body}`;
-  }
-  return `HTTP ${status}: ${body}`;
-}
 
 function clampTimeout(value) {
   const timeout = Number(value || 5000);

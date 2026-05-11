@@ -9,7 +9,7 @@ import { classifyRunIssue, systemFailure } from '../lib/errorClassifier.js';
 import { DEFAULT_BODY_CODE, DEFAULT_MAIN_CODE, normalizeExercise } from '../lib/exercises.js';
 import { didPass, hasMainFunction, normalize, progressFromResults, withAutoMain } from '../lib/runnerUtils.js';
 
-export function Runner({ exercise, serverUrl, kotlinVersion, executionMode, theme, autoMain, onBack, onSaveCode, onProgress }) {
+export function Runner({ exercise, theme, autoMain, onBack, onSaveCode, onProgress }) {
   const tests = useMemo(() => normalizeExercise(exercise).tests, [exercise]);
   const [code, setCode] = useState(exercise.code || DEFAULT_BODY_CODE);
   const [activeTestId, setActiveTestId] = useState(tests[0]?.id);
@@ -50,9 +50,7 @@ export function Runner({ exercise, serverUrl, kotlinVersion, executionMode, them
       ? `${code.trimEnd()}\n\n${test.stdin.trimStart()}`
       : autoMain ? withAutoMain(code) : code;
     const runtimeStdin = harnessMode ? '' : test.stdin;
-    return executionMode === 'local'
-      ? api.executeLocal({ code: executableCode, stdin: runtimeStdin, timeoutMs: 5000 })
-      : api.execute({ apiUrl: serverUrl, version: kotlinVersion, code: executableCode, stdin: runtimeStdin });
+    return api.executeLocal({ code: executableCode, stdin: runtimeStdin, timeoutMs: 5000 });
   };
 
   const runTest = async (test = activeTest) => {
@@ -103,7 +101,7 @@ export function Runner({ exercise, serverUrl, kotlinVersion, executionMode, them
     <>
       <TopBar
         title={exercise.title}
-        subtitle={`Resolviendo · ${executionMode === 'local' ? 'Runner local' : `Piston Kotlin ${kotlinVersion}`}${autoMain ? ' · Auto main' : ''}`}
+        subtitle={`Resolviendo · Runner local${autoMain ? ' · Auto main' : ''}`}
         left={<Button icon={ArrowLeft} onClick={onBack}>Volver</Button>}
         right={(
           <>

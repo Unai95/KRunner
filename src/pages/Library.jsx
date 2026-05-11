@@ -3,18 +3,18 @@ import { BookOpen, ChevronRight, Pencil, Plus, RotateCcw, Settings, Trash2 } fro
 import { Button, ConfirmDialog, IconAction, StatusPill, TopBar } from '../components/ui.jsx';
 import { normalizeExercise } from '../lib/exercises.js';
 
-export function Library({ exercises, serverUrl, kotlinVersion, serverStatus, storageWarning, executionMode, onCreate, onEdit, onDelete, onReset, onSolve, onOpenSettings }) {
+export function Library({ exercises, storageWarning, onCreate, onEdit, onDelete, onReset, onSolve, onOpenSettings }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const targetExercise = exercises.find((exercise) => exercise.id === deleteTarget);
 
   return (
     <>
       <TopBar
-        title="Kotlin Practice Runner"
-        subtitle={`${exercises.length} ejercicios · ${executionMode === 'local' ? 'Kotlin local' : `Piston Kotlin ${kotlinVersion}`}`}
+        title="KRunner"
+        subtitle={`${exercises.length} ejercicios · Kotlin local`}
         right={(
           <>
-            <StatusPill label={executionMode === 'local' ? 'Runner local' : serverStatus} tone={executionMode === 'local' ? 'success' : 'neutral'} />
+            <StatusPill label="Runner local" tone="success" />
             <IconAction icon={Settings} label="Ajustes" onClick={onOpenSettings} />
             <Button variant="primary" icon={Plus} onClick={onCreate}>Nuevo ejercicio</Button>
           </>
@@ -29,7 +29,7 @@ export function Library({ exercises, serverUrl, kotlinVersion, serverStatus, sto
             <p className="eyebrow">Biblioteca local</p>
             <h2>Tus ejercicios</h2>
           </div>
-          <p>Motor: <span>{executionMode === 'local' ? 'Local Java/Kotlin' : serverUrl}</span></p>
+          <p>Motor: <span>Local Java/Kotlin</span></p>
         </section>
 
         {exercises.length ? (

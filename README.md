@@ -1,6 +1,6 @@
-# Kotlin Practice Runner
+# KRunner
 
-Aplicacion de escritorio moderna para practicar ejercicios de Kotlin usando React, Electron y la API de Piston.
+Aplicacion de escritorio para practicar ejercicios de Kotlin con ejecucion local, casos de prueba y comparacion automatica de salidas.
 
 ## Uso
 
@@ -18,19 +18,17 @@ Abre la app:
 
 La app permite:
 
-- Crear ejercicios con titulo, enunciado, entrada y salida esperada.
-- Escribir codigo Kotlin en un editor con numeros de linea.
+- Crear ejercicios con titulo, enunciado y casos de prueba.
+- Escribir codigo Kotlin en un editor Monaco.
 - Ejecutar con `Ctrl+Enter` o el boton Run.
+- Ejecutar todos los casos con `Run all`.
 - Comparar automaticamente la salida obtenida con la salida esperada.
 - Guardar ejercicios en el directorio de datos de Electron.
-- Ejecutar en modo Local usando Java + compilador Kotlin empaquetado.
-- Configurar Piston desde Ajustes si tienes una instancia autorizada.
-
-La app esta pensada solo para Kotlin.
+- Ejecutar en modo local usando Java y un runner Kotlin empaquetado.
 
 ## Motor de ejecucion
 
-El modo recomendado es `Local`. Usa Java y un helper Maven que empaqueta el compilador de Kotlin, por lo que no depende de servidores externos.
+KRunner ejecuta el codigo en local. Usa Java y un helper Maven que empaqueta el compilador de Kotlin, asi que no depende de servicios externos.
 
 El script `run.ps1` compila ese helper antes de abrir la app:
 
@@ -38,11 +36,15 @@ El script `run.ps1` compila ese helper antes de abrir la app:
 npm run build:runner
 ```
 
-## Servidor Piston
-
-El endpoint publico `https://emkc.org/api/v2/piston` lista runtimes, pero al probar la ejecucion devuelve que la API publica es solo por whitelist desde el 15/02/2026. Por eso la app incluye una pantalla `Ajustes`: puedes usar una instancia propia o una URL autorizada compatible con Piston.
-
 Atajo util: `Ctrl+Enter` ejecuta el codigo desde el editor.
+
+## Comprobaciones
+
+```powershell
+npm test
+npm run check
+mvn -q -f runner\pom.xml package
+```
 
 ## Empaquetar la app
 
@@ -55,7 +57,7 @@ npm run pack
 Salida:
 
 ```text
-release\win-unpacked\Kotlin Practice Runner.exe
+release\win-unpacked\KRunner.exe
 ```
 
 Para generar el instalador `.exe` de Windows:
@@ -67,11 +69,11 @@ npm run dist
 Salida:
 
 ```text
-release\Kotlin Practice Runner Setup <version>.exe
+release\KRunner Setup <version>.exe
 ```
 
 Notas:
 
 - Cierra la app antes de empaquetar. Si el `.exe` esta abierto, Windows puede bloquear archivos de `release\win-unpacked`.
-- Necesitas Java instalado en el equipo donde se ejecute la app, porque el modo Local invoca `java`.
+- Necesitas Java instalado en el equipo donde se ejecute la app, porque el modo local invoca `java`.
 - El runner Kotlin se incluye como recurso en el instalador.
